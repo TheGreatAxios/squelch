@@ -1,0 +1,34 @@
+[package]
+name = "squelch"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Cut the static out of CLI output — TTY-aware TOON/JSON/Markdown formatting, filtering, pagination, and --llms/--schema discovery for clap CLIs."
+repository = "https://github.com/TheGreatAxios/squelch"
+homepage = "https://github.com/TheGreatAxios/squelch"
+readme = "README.md"
+keywords = ["cli", "clap", "toon", "llms", "agent"]
+categories = ["command-line-interface"]
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+wildcard_imports = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
