@@ -80,7 +80,7 @@ pub fn paginate_tokens(text: &str, offset: usize, limit: Option<usize>) -> Token
     let end_char = end_token.saturating_mul(CHARS_PER_TOKEN);
     let slice = slice_chars(text, start_char, end_char);
 
-    let next_offset = if end_token < total_tokens {
+    let next_offset = if end_token > offset && end_token < total_tokens {
         Some(end_token)
     } else {
         None
@@ -176,5 +176,15 @@ mod tests {
         let tail = paginate_tokens(text, 1, Some(1));
         assert_eq!(tail.text, "🎉🌟🎯💡");
         assert_eq!(tail.next_offset, None);
+    }
+
+    #[test]
+    fn zero_token_limit_does_not_emit_non_advancing_next_offset() {
+        let page = paginate_tokens("hello world", 0, Some(0));
+        assert_eq!(page.text, "");
+        assert_eq!(page.start_token, 0);
+        assert_eq!(page.end_token, 0);
+        assert!(page.truncated);
+        assert_eq!(page.next_offset, None);
     }
 }

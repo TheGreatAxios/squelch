@@ -461,7 +461,7 @@ fn write_yaml_array(items: &[Value], out: &mut String, depth: usize) {
 
 fn yaml_key(key: &str) -> String {
     if !key.is_empty()
-        && !is_yaml_reserved_word(key)
+        && !needs_yaml_quoting(key)
         && key
             .chars()
             .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
@@ -484,7 +484,7 @@ fn needs_yaml_quoting(text: &str) -> bool {
     if text.is_empty() || text.trim() != text {
         return true;
     }
-    if is_yaml_reserved_word(text) {
+    if is_yaml_reserved_word(text) || text == "..." {
         return true;
     }
     if text.parse::<i64>().is_ok() || text.parse::<f64>().is_ok() {
@@ -702,7 +702,8 @@ fn write_table_row(out: &mut String, cells: &[String], width: usize) {
 }
 
 fn escape_cell(raw: &str) -> String {
-    raw.replace("\r\n", "\n")
+    raw.replace('\\', "\\\\")
+        .replace("\r\n", "\n")
         .replace('\r', "\n")
         .replace('\n', "<br>")
         .replace('|', "\\|")
@@ -899,5 +900,34 @@ summary:
 
         assert!(rendered.contains("  - {\"a\":1,\"b\":{\"c\":2}}"));
         assert!(!rendered.contains("  - {\n"));
+    }
+
+    #[test]
+    fn yaml_quotes_dash_numeric_keys_and_document_end_marker() {
+        let value = json!({
+            "-": {},
+            "---": "doc",
+            "123": "num-key",
+            "end": "..."
+        });
+        let yaml = format_yaml(&value);
+        assert!(yaml.contains("\"-\": {}"));
+        assert!(yaml.contains("\"---\": doc"));
+        assert!(yaml.contains("\"123\": num-key"));
+        assert!(yaml.contains("end: \"...\""));
+    }
+
+    #[test]
+    fn markdown_table_escapes_backslashes_before_pipes() {
+        let table = MarkdownTable::new(["k\\|v", "Notes"])
+            .row(["a\\|b", "c\\d"])
+            .render();
+
+        let expected = "\
+| k\\\\\\|v | Notes |
+| --- | --- |
+| a\\\\\\|b | c\\\\d |
+";
+        assert_eq!(table, expected);
     }
 }
