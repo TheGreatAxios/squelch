@@ -1,11 +1,10 @@
 [package]
 name = "squelch"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-description = "Cut the static out of CLI output — TTY-aware TOON/JSON/Markdown formatting, filtering, pagination, and --llms/--schema discovery for clap CLIs."
+description = "Cut the static out of CLI output — TTY-aware TOON/JSON formatting and --llms/--schema discovery for clap CLIs."
 repository = "https://github.com/TheGreatAxios/squelch"
-homepage = "https://github.com/TheGreatAxios/squelch"
 readme = "README.md"
 keywords = ["cli", "clap", "toon", "llms", "agent"]
 categories = ["command-line-interface"]
